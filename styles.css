@@ -1927,14 +1927,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: var(--text-faint);
-  text-underline-offset: 2px;
+  border-bottom: 1px solid var(--text-faint);
 }
 
 .hm-tg-root button.hm-tg-name-btn:hover .hm-tg-name-text {
   color: var(--interactive-accent);
-  text-decoration-color: var(--interactive-accent);
+  border-bottom-color: var(--interactive-accent);
 }
 
 .hm-tg-cell-text {

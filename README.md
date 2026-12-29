@@ -34,7 +34,7 @@ Once published, search for **Heptabase Mode** under **Settings → Community plu
 
 ### Manual Installation
 1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub Release.
-2. Copy them into `<your-vault>/.obsidian/plugins/heptabase-mode/`.
+2. Copy them into your vault's `.obsidian/plugins/heptabase-mode/` folder.
 3. Reload Obsidian and enable **Heptabase Mode** under **Settings → Community plugins**.
 
 ## Development

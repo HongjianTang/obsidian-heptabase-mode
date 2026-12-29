@@ -472,8 +472,8 @@ export class HeptabaseModeJournalView extends Component {
     this.editorEl = textarea;
 
     const autoResize = () => {
-      textarea.style.height = "";
-      textarea.style.height = `${Math.max(420, textarea.scrollHeight)}px`;
+      textarea.setCssProps({ height: "" });
+      textarea.setCssProps({ height: `${Math.max(420, textarea.scrollHeight)}px` });
     };
     autoResize();
 
