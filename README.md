@@ -16,16 +16,16 @@ An unofficial Obsidian plugin that adds a Heptabase-inspired workspace mode usin
 
 ## Commands
 
-- `Open Heptabase Mode Sidebar`
-- `Open Heptabase Mode Right Sidebar`
-- `Open Current Note in Right Sidebar`
-- `Open Heptabase Mode Journal`
-- `Open Heptabase Mode Todo`
-- `Open Heptabase Mode Card Library`
-- `Open Heptabase Mode Canvas`
-- `Open Heptabase Mode Tags`
+- `Open sidebar`
+- `Open right sidebar`
+- `Open current note in right sidebar`
+- `Open journal`
+- `Open todo`
+- `Open card library`
+- `Open canvas`
+- `Open tags`
 
-You can also click the ribbon icon (`Open Heptabase Mode`) or right-click a Markdown file and choose `Open in Heptabase Mode Right Sidebar`.
+You can also click the ribbon icon (`Open Heptabase Mode`) or right-click a Markdown file and choose `Open in right sidebar`.
 
 ## Installation
 

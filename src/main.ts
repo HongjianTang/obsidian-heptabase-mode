@@ -80,20 +80,20 @@ export default class HeptabaseModePlugin extends Plugin {
     });
 
     this.addCommand({
-      id: "open-heptabase-mode-sidebar",
-      name: "Open Heptabase Mode Sidebar",
+      id: "open-sidebar",
+      name: "Open sidebar",
       callback: () => void this.activateSidebar(),
     });
 
     this.addCommand({
-      id: "open-heptabase-mode-right",
-      name: "Open Heptabase Mode Right Sidebar",
+      id: "open-right-sidebar",
+      name: "Open right sidebar",
       callback: () => void this.activateRightSidebar(true),
     });
 
     this.addCommand({
       id: "open-current-note-in-right",
-      name: "Open Current Note in Right Sidebar",
+      name: "Open current note in right sidebar",
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         if (!(file instanceof TFile) || file.extension !== "md") return false;
@@ -105,32 +105,32 @@ export default class HeptabaseModePlugin extends Plugin {
     });
 
     this.addCommand({
-      id: "open-heptabase-mode-journal",
-      name: "Open Heptabase Mode Journal",
+      id: "open-journal",
+      name: "Open journal",
       callback: () => void this.openJournalView(),
     });
 
     this.addCommand({
-      id: "open-heptabase-mode-todo",
-      name: "Open Heptabase Mode Todo",
+      id: "open-todo",
+      name: "Open todo",
       callback: () => void this.openMainView("todo"),
     });
 
     this.addCommand({
-      id: "open-heptabase-mode-library",
-      name: "Open Heptabase Mode Card Library",
+      id: "open-card-library",
+      name: "Open card library",
       callback: () => void this.openMainView("library"),
     });
 
     this.addCommand({
-      id: "open-heptabase-mode-canvas",
-      name: "Open Heptabase Mode Canvas",
+      id: "open-canvas",
+      name: "Open canvas",
       callback: () => void this.openMainView("canvas"),
     });
 
     this.addCommand({
-      id: "open-heptabase-mode-tags",
-      name: "Open Heptabase Mode Tags",
+      id: "open-tags",
+      name: "Open tags",
       callback: () => void this.openMainView("tags"),
     });
 
@@ -140,7 +140,7 @@ export default class HeptabaseModePlugin extends Plugin {
         if (file.extension === "md") {
           menu.addItem((item) =>
             item
-              .setTitle("Open in Heptabase Mode Right Sidebar")
+              .setTitle("Open in right sidebar")
               .setIcon("panel-right")
               .onClick(() => {
                 void this.openInRightSidebar(file);
@@ -150,7 +150,7 @@ export default class HeptabaseModePlugin extends Plugin {
         if (this.settings.enableTabGroups) {
           menu.addItem((item) =>
             item
-              .setTitle("Add to Tab Group")
+              .setTitle("Add to tab group")
               .setIcon("plus-circle")
               .onClick(() => {
                 void this.syncFileToActiveTabGroup(file, false);
@@ -241,10 +241,7 @@ export default class HeptabaseModePlugin extends Plugin {
   }
 
   onunload(): void {
-    document.body.removeClass(TAB_GROUPS_BODY_CLASS);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_MAIN);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_RIGHT);
+    activeDocument.body.removeClass(TAB_GROUPS_BODY_CLASS);
   }
 
   async activateSidebar(reveal = true): Promise<void> {
@@ -337,7 +334,7 @@ export default class HeptabaseModePlugin extends Plugin {
   }
 
   private applyTabGroupsBodyClass(): void {
-    document.body.toggleClass(TAB_GROUPS_BODY_CLASS, this.settings.enableTabGroups);
+    activeDocument.body.toggleClass(TAB_GROUPS_BODY_CLASS, this.settings.enableTabGroups);
   }
 
   private getSidebarView(): HeptabaseModeSidebarView | null {

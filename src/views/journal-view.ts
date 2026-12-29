@@ -63,7 +63,7 @@ export class HeptabaseModeJournalView extends Component {
     this.headerEl = root.createDiv({ cls: "hm-jv-header" });
     this.bodyEl = root.createDiv({ cls: "hm-jv-body" });
 
-    this.registerDomEvent(document, "mousedown", (evt: MouseEvent) => {
+    this.registerDomEvent(activeDocument, "mousedown", (evt: MouseEvent) => {
       if (!this.calendarOpen || !this.calendarPopoverEl) return;
       const target = evt.target as Node | null;
       if (
@@ -74,7 +74,7 @@ export class HeptabaseModeJournalView extends Component {
         this.closeCalendarPopover();
       }
     });
-    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+    this.registerDomEvent(activeDocument, "keydown", (evt: KeyboardEvent) => {
       if (evt.key === "Escape" && this.calendarOpen) {
         this.closeCalendarPopover();
       }
@@ -113,7 +113,7 @@ export class HeptabaseModeJournalView extends Component {
           this.currentFile &&
           file.path === this.currentFile.path &&
           !this.isSaving &&
-          document.activeElement !== this.editorEl
+          activeDocument.activeElement !== this.editorEl
         ) {
           void this.renderBody();
         }
@@ -416,10 +416,12 @@ export class HeptabaseModeJournalView extends Component {
     const modeIcon = modeBtn.createSpan({ cls: "hm-jv-btn-icon" });
     setIcon(modeIcon, this.mode === "edit" ? "book-open" : "pencil");
     modeBtn.createSpan({ text: this.mode === "edit" ? "Preview" : "Edit" });
-    modeBtn.addEventListener("click", async () => {
-      await this.flushSave();
-      this.mode = this.mode === "edit" ? "preview" : "edit";
-      await this.renderBody();
+    modeBtn.addEventListener("click", () => {
+      void (async () => {
+        await this.flushSave();
+        this.mode = this.mode === "edit" ? "preview" : "edit";
+        await this.renderBody();
+      })();
     });
 
     if (file) {
@@ -441,7 +443,7 @@ export class HeptabaseModeJournalView extends Component {
       if (!content.trim()) {
         previewEl.createDiv({
           cls: "hm-jv-empty-preview",
-          text: "No journal entry for this date yet. Switch to Edit to start writing.",
+          text: "No journal entry for this date yet. Switch to edit to start writing.",
         });
       } else {
         const comp = this.resetPreviewComponent();
@@ -470,7 +472,7 @@ export class HeptabaseModeJournalView extends Component {
     this.editorEl = textarea;
 
     const autoResize = () => {
-      textarea.style.height = "auto";
+      textarea.style.height = "";
       textarea.style.height = `${Math.max(420, textarea.scrollHeight)}px`;
     };
     autoResize();
@@ -544,7 +546,7 @@ export class HeptabaseModeJournalView extends Component {
         this.currentFile = file;
         this.renderWeekStrip();
       } else {
-        await this.app.vault.modify(file, content);
+        await this.app.vault.process(file, () => content);
       }
       this.setStatus("Saved");
     } finally {

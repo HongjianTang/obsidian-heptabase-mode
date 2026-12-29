@@ -12,7 +12,7 @@
 
 /* Reset Obsidian/theme button chrome inside sidebar */
 .hm-sidebar-root button {
-  box-shadow: none !important;
+  box-shadow: none;
   outline: none;
   font-family: inherit;
 }
@@ -35,9 +35,9 @@
   width: 100%;
   height: 32px;
   padding: 0 10px;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 500;
@@ -47,12 +47,12 @@
 }
 
 .hm-sidebar-root button.hm-nav-item:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
 .hm-sidebar-root button.hm-nav-item.is-active {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
   font-weight: 600;
 }
@@ -106,7 +106,7 @@
 }
 
 .hm-journal-view-root button {
-  box-shadow: none !important;
+  box-shadow: none;
   outline: none;
   font-family: inherit;
 }
@@ -133,16 +133,16 @@
   width: 26px;
   height: 30px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-normal);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .hm-journal-view-root button.hm-jv-nav-arrow:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
 }
 
 .hm-jv-nav-arrow svg {
@@ -167,9 +167,9 @@
   gap: 5px;
   height: 32px;
   padding: 0 8px;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   cursor: pointer;
   white-space: nowrap;
@@ -177,7 +177,7 @@
 }
 
 .hm-journal-view-root button.hm-jv-day-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -195,14 +195,14 @@
 }
 
 .hm-journal-view-root button.hm-jv-day-btn.is-selected {
-  background: var(--interactive-accent) !important;
-  color: var(--text-on-accent) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16) !important;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
 .hm-journal-view-root button.hm-jv-day-btn.is-selected .hm-jv-day-name,
 .hm-journal-view-root button.hm-jv-day-btn.is-selected .hm-jv-day-num {
-  color: var(--text-on-accent) !important;
+  color: var(--text-on-accent);
   font-weight: 600;
 }
 
@@ -212,7 +212,7 @@
 }
 
 .theme-dark .hm-journal-view-root button.hm-jv-day-btn.is-selected {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 /* Split Today button */
@@ -230,9 +230,9 @@
 .hm-journal-view-root button.hm-jv-today-btn {
   height: 100%;
   padding: 0 12px;
-  border: none !important;
+  border: none;
   border-radius: 0;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-normal);
   font-size: 13px;
   font-weight: 500;
@@ -246,17 +246,17 @@
   width: 28px;
   height: 100%;
   padding: 0;
-  border: none !important;
-  border-left: 1px solid var(--background-modifier-border) !important;
+  border: none;
+  border-left: 1px solid var(--background-modifier-border);
   border-radius: 0;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   cursor: pointer;
 }
 
 .hm-journal-view-root button.hm-jv-today-btn:hover,
 .hm-journal-view-root button.hm-jv-drop-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -272,15 +272,15 @@
   width: 26px;
   height: 26px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   cursor: pointer;
 }
 
 .hm-journal-view-root button.hm-jv-icon-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -348,9 +348,9 @@
   position: relative;
   height: 32px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-normal);
   font-size: 13px;
   font-weight: 450;
@@ -359,7 +359,7 @@
 }
 
 .hm-journal-view-root button.hm-jv-cal-day:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
 }
 
 .hm-journal-view-root button.hm-jv-cal-day.is-outside {
@@ -372,8 +372,8 @@
 }
 
 .hm-journal-view-root button.hm-jv-cal-day.is-selected {
-  background: var(--interactive-accent) !important;
-  color: var(--text-on-accent) !important;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
   font-weight: 600;
 }
 
@@ -447,7 +447,7 @@
   padding: 0 10px;
   border-radius: 6px;
   border: 1px solid var(--background-modifier-border);
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 500;
@@ -455,7 +455,7 @@
 }
 
 .hm-journal-view-root button.hm-jv-action-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -469,15 +469,15 @@
   height: 13px;
 }
 
-.hm-jv-editor {
+.hm-journal-view-root textarea.hm-jv-editor {
   width: 100%;
   min-height: 420px;
   padding: 4px 0;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
+  border: none;
+  outline: none;
+  box-shadow: none;
   resize: none;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-normal);
   font-family: var(--font-text);
   font-size: 15px;
@@ -555,16 +555,16 @@
   width: 22px;
   height: 24px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 5px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .hm-tv-root button.hm-tv-group-toggle:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -585,9 +585,9 @@
   gap: 7px;
   height: 28px;
   padding: 0 6px;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 600;
@@ -597,7 +597,7 @@
 }
 
 .hm-tv-root button.hm-tv-group-header:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -664,8 +664,8 @@
   min-width: 0;
   height: auto;
   padding: 0;
-  border: none !important;
-  background: transparent !important;
+  border: none;
+  background: transparent;
   color: var(--text-normal);
   font-size: 13.5px;
   font-weight: 400;
@@ -684,9 +684,9 @@
 .hm-tv-root button.hm-tv-source-pill {
   height: auto;
   padding: 1px 6px;
-  border: none !important;
+  border: none;
   border-radius: 4px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   font-size: 11.5px;
   font-weight: 400;
@@ -699,12 +699,12 @@
 }
 
 .hm-tv-root button.hm-tv-source-pill:hover {
-  background: var(--background-modifier-active-hover) !important;
+  background: var(--background-modifier-active-hover);
   color: var(--interactive-accent);
 }
 
 .hm-cl-root button.is-hidden {
-  display: none !important;
+  display: none;
 }
 
 /* ============================
@@ -720,7 +720,7 @@
 }
 
 .hm-cl-root button {
-  box-shadow: none !important;
+  box-shadow: none;
   outline: none;
   font-family: inherit;
 }
@@ -809,7 +809,7 @@
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--background-modifier-border);
-  background: var(--background-primary) !important;
+  background: var(--background-primary);
   color: var(--text-normal);
   font-size: 12px;
   font-weight: 450;
@@ -819,12 +819,12 @@
 }
 
 .hm-cl-root button.hm-cl-pill:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
 }
 
 .hm-cl-root button.hm-cl-pill.is-active {
   border-color: var(--interactive-accent);
-  background: var(--background-primary) !important;
+  background: var(--background-primary);
   color: var(--interactive-accent);
   font-weight: 500;
 }
@@ -862,9 +862,9 @@
   gap: 4px;
   height: 28px;
   padding: 0 8px;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   font-size: 12.5px;
   font-weight: 450;
@@ -874,7 +874,7 @@
 
 .hm-cl-root button.hm-cl-new-filter-btn:hover {
   color: var(--text-normal);
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
 }
 
 .hm-cl-root button.hm-cl-sort-btn {
@@ -884,16 +884,16 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .hm-cl-root button.hm-cl-sort-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -1090,6 +1090,10 @@
   background: var(--background-modifier-hover);
 }
 
+.hm-cv-row.is-folder-child {
+  padding-left: 24px;
+}
+
 .hm-cv-root button.hm-cv-toggle {
   display: inline-flex;
   align-items: center;
@@ -1097,9 +1101,9 @@
   width: 22px;
   height: 24px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 5px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   cursor: pointer;
   flex-shrink: 0;
@@ -1108,7 +1112,7 @@
 
 .hm-cv-root button.hm-cv-toggle:hover {
   color: var(--text-normal);
-  background: var(--background-modifier-active-hover) !important;
+  background: var(--background-modifier-active-hover);
 }
 
 .hm-cv-toggle svg {
@@ -1136,8 +1140,8 @@
   min-width: 0;
   height: 34px;
   padding: 0 4px 0 2px;
-  border: none !important;
-  background: transparent !important;
+  border: none;
+  background: transparent;
   color: var(--text-normal);
   font-size: 13.5px;
   font-weight: 400;
@@ -1214,7 +1218,7 @@
 }
 
 .hm-right-root button {
-  box-shadow: none !important;
+  box-shadow: none;
   outline: none;
   font-family: inherit;
 }
@@ -1260,15 +1264,15 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 5px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   cursor: pointer;
 }
 
 .hm-right-root button.hm-right-icon-btn:hover:not(:disabled) {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -1329,8 +1333,8 @@
   min-width: 0;
   height: 36px;
   padding: 0 4px;
-  border: none !important;
-  background: transparent !important;
+  border: none;
+  background: transparent;
   color: var(--text-normal);
   font-size: 13px;
   font-weight: 500;
@@ -1397,15 +1401,15 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 5px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   cursor: pointer;
 }
 
 .hm-right-root button.hm-right-card-icon-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -1471,15 +1475,15 @@
   padding: 4px 0;
 }
 
-.hm-right-card-editor {
+.hm-right-root textarea.hm-right-card-editor {
   width: 100%;
   min-height: 120px;
   padding: 4px 0;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
+  border: none;
+  outline: none;
+  box-shadow: none;
   resize: none;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-normal);
   font-family: var(--font-text);
   font-size: 14px;
@@ -1507,7 +1511,7 @@
   padding: 0 12px;
   border-radius: 6px;
   border: 1px solid var(--background-modifier-border);
-  background: var(--background-primary) !important;
+  background: var(--background-primary);
   color: var(--text-normal);
   font-size: 12px;
   font-weight: 500;
@@ -1515,7 +1519,7 @@
 }
 
 .hm-right-root button.hm-right-empty-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
 }
 
 /* ============================
@@ -1531,7 +1535,7 @@
 }
 
 .hm-tg-root button {
-  box-shadow: none !important;
+  box-shadow: none;
   outline: none;
   font-family: inherit;
 }
@@ -1623,9 +1627,9 @@
   width: 18px;
   height: 22px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 4px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   cursor: pointer;
   flex-shrink: 0;
@@ -1660,8 +1664,8 @@
   min-width: 0;
   height: 30px;
   padding: 0 2px;
-  border: none !important;
-  background: transparent !important;
+  border: none;
+  background: transparent;
   color: var(--text-normal);
   font-size: 13px;
   font-weight: 450;
@@ -1737,9 +1741,9 @@
   gap: 6px;
   height: 100%;
   padding: 0 10px;
-  border: none !important;
+  border: none;
   border-radius: 0;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   font-size: 13.5px;
   font-weight: 600;
@@ -1796,16 +1800,16 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   cursor: pointer;
 }
 
 .hm-tg-root button.hm-tg-icon-btn:hover,
 .hm-tg-root button.hm-tg-icon-btn.is-active {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -1898,8 +1902,8 @@
   min-width: 0;
   height: 36px;
   padding: 0;
-  border: none !important;
-  background: transparent !important;
+  border: none;
+  background: transparent;
   color: var(--text-normal);
   font-size: 13.5px;
   font-weight: 450;
@@ -1953,9 +1957,9 @@
   gap: 5px;
   height: 26px;
   padding: 0 9px;
-  border: 1px solid transparent !important;
+  border: 1px solid transparent;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;
@@ -1965,8 +1969,8 @@
 
 .hm-tg-root button.hm-tg-props-btn:hover,
 .hm-tg-root button.hm-tg-props-btn.is-active {
-  background: var(--background-modifier-hover) !important;
-  border-color: var(--background-modifier-border) !important;
+  background: var(--background-modifier-hover);
+  border-color: var(--background-modifier-border);
   color: var(--text-normal);
 }
 
@@ -2020,8 +2024,8 @@
 .hm-tg-root button.hm-tg-props-link-btn {
   height: auto;
   padding: 0;
-  border: none !important;
-  background: transparent !important;
+  border: none;
+  background: transparent;
   color: var(--text-muted);
   font-size: 11.5px;
   font-weight: 500;
@@ -2119,12 +2123,12 @@
  * Unified Main Workspace Host
  * ============================ */
 
-.hm-workspace-root {
+.workspace-leaf-content .view-content.hm-workspace-root {
   display: flex;
   flex-direction: column;
   height: 100%;
   width: 100%;
-  padding: 0 !important;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -2136,8 +2140,8 @@
   overflow: hidden;
 }
 
-.hm-workspace-panel.is-hidden {
-  display: none !important;
+.hm-workspace-root .hm-workspace-panel.is-hidden {
+  display: none;
 }
 
 
@@ -2175,9 +2179,9 @@ body.hm-tab-groups-enabled .workspace-split.mod-root .workspace-tab-header-conta
   flex: 1 1 auto;
   min-width: 0;
   padding: 2px 6px;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 500;
@@ -2192,7 +2196,7 @@ body.hm-tab-groups-enabled .workspace-split.mod-root .workspace-tab-header-conta
 
 .hm-sidebar-root button.hm-tabg-group-title:hover {
   color: var(--text-normal);
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
 }
 
 .hm-sidebar-root input.hm-tabg-group-title-input {
@@ -2224,16 +2228,16 @@ body.hm-tab-groups-enabled .workspace-split.mod-root .workspace-tab-header-conta
   width: 24px;
   height: 24px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 6px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease;
 }
 
 .hm-sidebar-root button.hm-tabg-icon-btn:hover {
-  background: var(--background-modifier-hover) !important;
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
 }
 
@@ -2333,11 +2337,11 @@ body.hm-tab-groups-enabled .workspace-split.mod-root .workspace-tab-header-conta
 }
 
 .hm-sidebar-root .hm-tabg-item-icon.is-kind-tag {
-  color: #e07a1f;
+  color: var(--color-orange);
 }
 
 .hm-sidebar-root .hm-tabg-item-icon.is-kind-canvas {
-  color: #2e9e5b;
+  color: var(--color-green);
 }
 
 .hm-sidebar-root .hm-tabg-item-title {
@@ -2367,9 +2371,9 @@ body.hm-tab-groups-enabled .workspace-split.mod-root .workspace-tab-header-conta
   width: 20px;
   height: 20px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 5px;
-  background: transparent !important;
+  background: transparent;
   color: var(--text-faint);
   cursor: pointer;
   opacity: 0;
@@ -2384,7 +2388,7 @@ body.hm-tab-groups-enabled .workspace-split.mod-root .workspace-tab-header-conta
 }
 
 .hm-sidebar-root button.hm-tabg-row-action:hover {
-  background: var(--background-modifier-border) !important;
+  background: var(--background-modifier-border);
   color: var(--text-normal);
 }
 
@@ -2564,17 +2568,17 @@ body.hm-tab-groups-enabled .workspace-split.mod-root .workspace-tab-header-conta
   white-space: nowrap;
 }
 
-button.hm-tabg-popover-more {
+.hm-tabg-popover button.hm-tabg-popover-more {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 22px;
   padding: 0;
-  border: none !important;
+  border: none;
   border-radius: 5px;
-  background: transparent !important;
-  box-shadow: none !important;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-muted);
   cursor: pointer;
   opacity: 0;
@@ -2583,16 +2587,16 @@ button.hm-tabg-popover-more {
 }
 
 .hm-tabg-popover-item:hover button.hm-tabg-popover-more,
-button.hm-tabg-popover-more:focus-visible {
+.hm-tabg-popover button.hm-tabg-popover-more:focus-visible {
   opacity: 1;
 }
 
-button.hm-tabg-popover-more:hover {
-  background: var(--background-modifier-border) !important;
+.hm-tabg-popover button.hm-tabg-popover-more:hover {
+  background: var(--background-modifier-border);
   color: var(--text-normal);
 }
 
-button.hm-tabg-popover-more svg {
+.hm-tabg-popover button.hm-tabg-popover-more svg {
   width: 14px;
   height: 14px;
 }
@@ -2603,7 +2607,7 @@ button.hm-tabg-popover-more svg {
   background: var(--background-modifier-border);
 }
 
-button.hm-tabg-popover-new {
+.hm-tabg-popover button.hm-tabg-popover-new {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -2611,10 +2615,10 @@ button.hm-tabg-popover-new {
   width: 100%;
   height: 32px;
   padding: 0 10px;
-  border: none !important;
+  border: none;
   border-radius: 7px;
-  background: transparent !important;
-  box-shadow: none !important;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-normal);
   font-size: 13px;
   font-weight: 500;
@@ -2623,8 +2627,8 @@ button.hm-tabg-popover-new {
   transition: background-color 120ms ease;
 }
 
-button.hm-tabg-popover-new:hover {
-  background: var(--background-modifier-hover) !important;
+.hm-tabg-popover button.hm-tabg-popover-new:hover {
+  background: var(--background-modifier-hover);
 }
 
 .hm-tabg-popover-plus {
@@ -2707,44 +2711,44 @@ input.hm-prompt-input:focus {
   border-top: 1px solid var(--background-modifier-border);
 }
 
-button.hm-prompt-btn {
+.hm-prompt-modal button.hm-prompt-btn {
   height: 34px;
   padding: 0 14px;
   border-radius: 7px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: none !important;
+  box-shadow: none;
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-button.hm-prompt-btn-cancel {
-  border: none !important;
-  background: transparent !important;
+.hm-prompt-modal button.hm-prompt-btn-cancel {
+  border: none;
+  background: transparent;
   color: var(--text-normal);
 }
 
-button.hm-prompt-btn-cancel:hover {
-  background: var(--background-modifier-hover) !important;
+.hm-prompt-modal button.hm-prompt-btn-cancel:hover {
+  background: var(--background-modifier-hover);
 }
 
-button.hm-prompt-btn-submit {
-  border: 1px solid var(--background-modifier-border) !important;
-  background: transparent !important;
+.hm-prompt-modal button.hm-prompt-btn-submit {
+  border: 1px solid var(--background-modifier-border);
+  background: transparent;
   color: var(--text-faint);
 }
 
-button.hm-prompt-btn-submit:disabled {
+.hm-prompt-modal button.hm-prompt-btn-submit:disabled {
   opacity: 0.7;
   cursor: not-allowed;
 }
 
-button.hm-prompt-btn-submit.is-ready {
-  border-color: var(--interactive-accent) !important;
-  background: var(--interactive-accent) !important;
+.hm-prompt-modal button.hm-prompt-btn-submit.is-ready {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
   color: var(--text-on-accent);
 }
 
-button.hm-prompt-btn-submit.is-ready:hover {
+.hm-prompt-modal button.hm-prompt-btn-submit.is-ready:hover {
   filter: brightness(1.06);
 }

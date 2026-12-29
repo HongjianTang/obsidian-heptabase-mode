@@ -86,18 +86,21 @@ export class HeptabaseModeSidebarView extends ItemView {
 
     this.tabGroupSectionEl = root.createDiv({ cls: "hm-tabg-section" });
 
-    this.registerDomEvent(document, "mousedown", (evt: MouseEvent) => {
+    this.registerDomEvent(activeDocument, "mousedown", (evt: MouseEvent) => {
       if (!this.groupPopoverEl) return;
       const target = evt.target as Node | null;
       if (
         target &&
         !this.groupPopoverEl.contains(target) &&
-        !(target instanceof Element && target.closest(".hm-tabg-switcher-trigger"))
+        !(
+          target.nodeType === Node.ELEMENT_NODE &&
+          (target as Element).closest(".hm-tabg-switcher-trigger")
+        )
       ) {
         this.closeGroupPopover();
       }
     });
-    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+    this.registerDomEvent(activeDocument, "keydown", (evt: KeyboardEvent) => {
       if (evt.key === "Escape" && this.groupPopoverEl) {
         this.closeGroupPopover();
       }
@@ -279,9 +282,10 @@ export class HeptabaseModeSidebarView extends ItemView {
     const actions = this.tabGroupActions;
     if (!actions) return;
 
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "hm-tabg-group-title-input";
+    const input = createEl("input", {
+      cls: "hm-tabg-group-title-input",
+      attr: { type: "text" },
+    });
     input.value = group.name;
 
     let finished = false;
@@ -573,7 +577,7 @@ export class HeptabaseModeSidebarView extends ItemView {
       if (file instanceof TFile) {
         menu.addItem((item) =>
           item
-            .setTitle("Open in Right Sidebar")
+            .setTitle("Open in right sidebar")
             .setIcon("panel-right")
             .onClick(() => actions.onOpenFileInRightSidebar(file))
         );
@@ -641,7 +645,7 @@ export class HeptabaseModeSidebarView extends ItemView {
     const settings = actions.getSettings();
     const activeGroup = getActiveTabGroup(settings);
 
-    const popover = document.body.createDiv({ cls: "hm-tabg-popover" });
+    const popover = activeDocument.body.createDiv({ cls: "hm-tabg-popover" });
     this.groupPopoverEl = popover;
 
     popover.createDiv({ cls: "hm-tabg-popover-title", text: "Tab groups" });
@@ -762,8 +766,8 @@ export class HeptabaseModeSidebarView extends ItemView {
     // Position next to trigger
     const rect = anchorEl.getBoundingClientRect();
     const popWidth = 220;
-    const left = Math.min(rect.left, window.innerWidth - popWidth - 12);
-    const top = Math.min(rect.bottom + 6, window.innerHeight - 260);
+    const left = Math.min(rect.left, activeWindow.innerWidth - popWidth - 12);
+    const top = Math.min(rect.bottom + 6, activeWindow.innerHeight - 260);
     popover.style.left = `${Math.max(8, left)}px`;
     popover.style.top = `${Math.max(8, top)}px`;
   }

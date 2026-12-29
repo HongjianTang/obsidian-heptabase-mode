@@ -508,7 +508,7 @@ export class HeptabaseModeLibraryView extends Component {
 
   private getCardType(file: TFile): string | null {
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
-    const raw = fm?.type;
+    const raw: unknown = fm?.type;
     if (typeof raw === "string" && raw.trim()) return raw.trim();
     if (Array.isArray(raw) && typeof raw[0] === "string" && raw[0].trim()) {
       return raw[0].trim();
@@ -519,7 +519,7 @@ export class HeptabaseModeLibraryView extends Component {
 
   private getAuthor(file: TFile): string | null {
     const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
-    const raw = fm?.author ?? fm?.created_by;
+    const raw: unknown = fm?.author ?? fm?.created_by;
     if (typeof raw === "string" && raw.trim()) return raw.trim();
     if (Array.isArray(raw) && typeof raw[0] === "string" && raw[0].trim()) {
       return raw[0].trim();

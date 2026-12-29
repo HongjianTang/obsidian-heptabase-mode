@@ -446,7 +446,7 @@ export class HeptabaseModeCanvasView extends Component {
       const childrenEl = groupEl.createDiv({ cls: "hm-cv-children" });
       for (const file of items) {
         const rowEl = childrenEl.createDiv({ cls: "hm-cv-row" });
-        rowEl.style.paddingLeft = "24px";
+        rowEl.addClass("is-folder-child");
         this.renderOpenButton(rowEl, file, 0, false);
       }
     }

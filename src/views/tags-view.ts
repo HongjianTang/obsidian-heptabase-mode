@@ -111,7 +111,7 @@ export class HeptabaseModeTagsView extends Component {
     root.empty();
     root.addClass("hm-tg-root");
 
-    this.registerDomEvent(document, "mousedown", (evt: MouseEvent) => {
+    this.registerDomEvent(activeDocument, "mousedown", (evt: MouseEvent) => {
       if (!this.propsPopoverOpen || !this.propsPopoverEl) return;
       const target = evt.target as Node | null;
       if (
@@ -122,7 +122,7 @@ export class HeptabaseModeTagsView extends Component {
         this.closePropsPopover();
       }
     });
-    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+    this.registerDomEvent(activeDocument, "keydown", (evt: KeyboardEvent) => {
       if (evt.key === "Escape" && this.propsPopoverOpen) {
         this.closePropsPopover();
       }
@@ -399,7 +399,7 @@ export class HeptabaseModeTagsView extends Component {
         const menu = new Menu();
         menu.addItem((item) =>
           item
-            .setTitle("Add to Tab Group")
+            .setTitle("Add to tab group")
             .setIcon("plus-circle")
             .onClick(() => {
               this.onAddTagToTabGroup?.(node.fullTag);
@@ -488,17 +488,28 @@ export class HeptabaseModeTagsView extends Component {
 
   private formatCellValue(value: unknown): string {
     if (value === null || value === undefined) return "";
+    if (
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean" ||
+      typeof value === "bigint"
+    ) {
+      return String(value);
+    }
     if (Array.isArray(value)) {
-      return value.map((v) => String(v ?? "").trim()).filter(Boolean).join(", ");
+      return value
+        .map((v: unknown) => this.formatCellValue(v).trim())
+        .filter(Boolean)
+        .join(", ");
     }
     if (typeof value === "object") {
       try {
         return JSON.stringify(value);
       } catch {
-        return String(value);
+        return "";
       }
     }
-    return String(value);
+    return "";
   }
 
   private renderRightPane(): void {
@@ -528,7 +539,7 @@ export class HeptabaseModeTagsView extends Component {
         this.rowSearchQuery = inlineSearch.value;
         this.renderTableBodyOnly();
       });
-      requestAnimationFrame(() => inlineSearch.focus());
+      window.requestAnimationFrame(() => inlineSearch.focus());
     }
 
     const propsBtn = actions.createEl("button", {
@@ -586,7 +597,7 @@ export class HeptabaseModeTagsView extends Component {
 
   private renderPropsPopover(): void {
     this.propsPopoverEl?.remove();
-    const topBar = this.rightPaneEl?.querySelector(".hm-tg-topbar") as HTMLElement | null;
+    const topBar = this.rightPaneEl?.querySelector<HTMLElement>(".hm-tg-topbar");
     if (!topBar || !this.propsPopoverOpen) return;
 
     const popover = topBar.createDiv({ cls: "hm-tg-props-popover" });
@@ -692,7 +703,7 @@ export class HeptabaseModeTagsView extends Component {
   }
 
   private renderTableBodyOnly(): void {
-    const scrollEl = this.rightPaneEl?.querySelector(".hm-tg-table-scroll") as HTMLElement | null;
+    const scrollEl = this.rightPaneEl?.querySelector<HTMLElement>(".hm-tg-table-scroll");
     if (!scrollEl) return;
     scrollEl.empty();
 
@@ -756,7 +767,7 @@ export class HeptabaseModeTagsView extends Component {
       const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
       for (const col of columns) {
         const td = tr.createEl("td", { cls: "hm-tg-td" });
-        const rawVal = fm ? fm[col] : undefined;
+        const rawVal: unknown = fm ? fm[col] : undefined;
         const text = this.formatCellValue(rawVal);
         if (text) {
           td.createSpan({ cls: "hm-tg-cell-text", text });

@@ -310,9 +310,11 @@ export class HeptabaseModeRightView extends ItemView {
   }
 
   private findCardEl(path: string): HTMLElement | null {
-    return (this.stackEl?.querySelector(
-      `[data-note-path="${CSS.escape(path)}"]`
-    ) as HTMLElement | null) ?? null;
+    return (
+      this.stackEl?.querySelector<HTMLElement>(
+        `[data-note-path="${CSS.escape(path)}"]`
+      ) ?? null
+    );
   }
 
   private scrollToNote(path: string): void {
@@ -338,7 +340,7 @@ export class HeptabaseModeRightView extends ItemView {
     this.pendingContents.delete(path);
     const file = this.app.vault.getAbstractFileByPath(path);
     if (file instanceof TFile) {
-      await this.app.vault.modify(file, content);
+      await this.app.vault.process(file, () => content);
     }
   }
 
@@ -473,9 +475,10 @@ export class HeptabaseModeRightView extends ItemView {
     file: TFile,
     token: number
   ): Promise<HTMLElement | null> {
-    const cardEl = document.createElement("div");
-    cardEl.className = `hm-right-card${entry.expanded ? " is-expanded" : " is-collapsed"}`;
-    cardEl.setAttribute("data-note-path", file.path);
+    const cardEl = createDiv({
+      cls: `hm-right-card${entry.expanded ? " is-expanded" : " is-collapsed"}`,
+      attr: { "data-note-path": file.path },
+    });
 
     const headerEl = cardEl.createDiv({ cls: "hm-right-card-header" });
 
@@ -657,10 +660,10 @@ export class HeptabaseModeRightView extends ItemView {
     textarea.value = raw;
 
     const autoResize = () => {
-      textarea.style.height = "auto";
+      textarea.style.height = "";
       textarea.style.height = `${Math.max(120, textarea.scrollHeight)}px`;
     };
-    requestAnimationFrame(autoResize);
+    window.requestAnimationFrame(autoResize);
 
     textarea.addEventListener("input", () => {
       autoResize();

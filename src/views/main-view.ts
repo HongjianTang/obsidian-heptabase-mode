@@ -239,9 +239,9 @@ export class HeptabaseModeMainView extends ItemView {
 
   private updateLeafHeader(): void {
     const title = TAB_META[this.activeTab].title;
-    const headerTitleEl = this.containerEl.querySelector(
+    const headerTitleEl = this.containerEl.querySelector<HTMLElement>(
       ".view-header-title"
-    ) as HTMLElement | null;
+    );
     if (headerTitleEl) {
       headerTitleEl.setText(title);
     }
