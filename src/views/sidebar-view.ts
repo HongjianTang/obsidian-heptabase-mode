@@ -768,8 +768,10 @@ export class HeptabaseModeSidebarView extends ItemView {
     const popWidth = 220;
     const left = Math.min(rect.left, activeWindow.innerWidth - popWidth - 12);
     const top = Math.min(rect.bottom + 6, activeWindow.innerHeight - 260);
-    popover.style.left = `${Math.max(8, left)}px`;
-    popover.style.top = `${Math.max(8, top)}px`;
+    popover.setCssProps({
+      left: `${Math.max(8, left)}px`,
+      top: `${Math.max(8, top)}px`,
+    });
   }
 
   private closeGroupPopover(): void {

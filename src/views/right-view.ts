@@ -660,8 +660,8 @@ export class HeptabaseModeRightView extends ItemView {
     textarea.value = raw;
 
     const autoResize = () => {
-      textarea.style.height = "";
-      textarea.style.height = `${Math.max(120, textarea.scrollHeight)}px`;
+      textarea.setCssProps({ height: "" });
+      textarea.setCssProps({ height: `${Math.max(120, textarea.scrollHeight)}px` });
     };
     window.requestAnimationFrame(autoResize);
 
