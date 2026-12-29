@@ -1,7 +1,7 @@
 {
   "id": "heptabase-mode",
   "name": "Heptabase Mode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.0.0",
   "description": "Heptabase Mode workspace with Journal, Todo, Library, Canvas, and Tags views.",
   "author": "hj",
