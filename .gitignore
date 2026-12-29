@@ -1,0 +1,7 @@
+node_modules/
+main.js
+data.json
+*.js.map
+*.log
+.DS_Store
+Thumbs.db
