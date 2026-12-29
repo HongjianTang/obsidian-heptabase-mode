@@ -348,7 +348,7 @@ export class HeptabaseModeTagsView extends Component {
     const row = parent.createDiv({
       cls: `hm-tg-tag-row${this.selectedTag === node.fullTag ? " is-active" : ""}`,
     });
-    row.setCssProps({ "padding-left": `${6 + depth * 16}px` });
+    row.setCssProps({ "--hm-tg-indent": `${6 + depth * 16}px` });
 
     if (hasChildren) {
       const toggleBtn = row.createEl("button", {

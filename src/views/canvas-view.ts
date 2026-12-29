@@ -479,7 +479,7 @@ export class HeptabaseModeCanvasView extends Component {
 
     const nodeEl = container.createDiv({ cls: "hm-cv-node" });
     const rowEl = nodeEl.createDiv({ cls: "hm-cv-row" });
-    rowEl.setCssProps({ "padding-left": `${depth * 22}px` });
+    rowEl.setCssProps({ "--hm-cv-indent": `${depth * 22}px` });
 
     if (hasChildren) {
       const toggleBtn = rowEl.createEl("button", {

@@ -1081,6 +1081,7 @@
   justify-content: flex-start;
   gap: 4px;
   min-height: 34px;
+  padding-left: var(--hm-cv-indent, 0px);
   padding-right: 10px;
   border-radius: 6px;
   transition: background-color 120ms ease;
@@ -1607,6 +1608,7 @@
   align-items: center;
   gap: 2px;
   min-height: 30px;
+  padding-left: var(--hm-tg-indent, 6px);
   padding-right: 8px;
   border-radius: 6px;
   transition: background-color 120ms ease;
