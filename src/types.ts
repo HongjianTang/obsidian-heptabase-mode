@@ -1,21 +1,12 @@
 export const VIEW_TYPE_HEPTABASE_MODE = "heptabase-mode-sidebar";
 export const VIEW_TYPE_HEPTABASE_MODE_MAIN = "heptabase-mode-main";
-export const VIEW_TYPE_HEPTABASE_MODE_JOURNAL = "heptabase-mode-journal";
-export const VIEW_TYPE_HEPTABASE_MODE_TODO = "heptabase-mode-todo";
-export const VIEW_TYPE_HEPTABASE_MODE_LIBRARY = "heptabase-mode-library";
-export const VIEW_TYPE_HEPTABASE_MODE_CANVAS = "heptabase-mode-canvas";
 export const VIEW_TYPE_HEPTABASE_MODE_RIGHT = "heptabase-mode-right";
-export const VIEW_TYPE_HEPTABASE_MODE_TAGS = "heptabase-mode-tags";
 
 export type SidebarTab = "journal" | "todo" | "library" | "canvas" | "tags";
 
 export type TodoFilter = "open" | "done" | "all";
 
 export type TodoGroupBy = "note" | "folder" | "status" | "none";
-
-export type LibraryFilter = "all" | "notes" | "journals";
-
-export type LibraryLayout = "grid" | "list";
 
 export type TabItemKind = "note" | "canvas" | "tag" | "file";
 

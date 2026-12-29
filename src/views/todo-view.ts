@@ -7,7 +7,11 @@ import {
   TodoGroupBy,
 } from "../types";
 
-const TASK_REGEX = /^(\s*[-*+]\s+\[)([ xX])(\]\s+)(.+)$/;
+import {
+  TASK_LINE_REGEX,
+  scanAllTasksByFile,
+  scanTasksInFile,
+} from "../task-scanner";
 
 const GROUP_LABELS: Record<TodoGroupBy, string> = {
   note: "Note",
@@ -24,13 +28,14 @@ export class HeptabaseModeTodoView extends Component {
   private groupBy: TodoGroupBy;
   private collapsedGroups = new Set<string>();
   private query = "";
+  private tasksByFile = new Map<string, TaskItem[]>();
   private tasks: TaskItem[] = [];
   private loaded = false;
   private listEl!: HTMLElement;
-  private countEl: HTMLElement | null = null;
   private groupPillEl: HTMLButtonElement | null = null;
   private collapseAllBtnEl: HTMLButtonElement | null = null;
   private refreshTimer: number | null = null;
+  private dirtyPaths = new Set<string>();
   private onOpenCountChange?: (count: number) => void;
 
   constructor(
@@ -145,13 +150,38 @@ export class HeptabaseModeTodoView extends Component {
     const doc = scroll.createDiv({ cls: "hm-tv-doc" });
     this.listEl = doc.createDiv({ cls: "hm-tv-groups" });
 
-    this.registerEvent(this.app.vault.on("create", () => this.scheduleRefresh()));
-    this.registerEvent(this.app.vault.on("delete", () => this.scheduleRefresh()));
-    this.registerEvent(this.app.vault.on("rename", () => this.scheduleRefresh()));
+    this.registerEvent(
+      this.app.vault.on("create", (file) => {
+        if (file instanceof TFile && file.extension === "md") {
+          this.scheduleFileRefresh(file.path);
+        }
+      })
+    );
+    this.registerEvent(
+      this.app.vault.on("delete", (file) => {
+        if (this.tasksByFile.delete(file.path)) {
+          this.rebuildTaskList();
+          this.updateCounts();
+          this.renderList();
+        }
+      })
+    );
+    this.registerEvent(
+      this.app.vault.on("rename", (file, oldPath) => {
+        if (file instanceof TFile && file.extension === "md") {
+          this.tasksByFile.delete(oldPath);
+          this.scheduleFileRefresh(file.path);
+        } else if (this.tasksByFile.delete(oldPath)) {
+          this.rebuildTaskList();
+          this.updateCounts();
+          this.renderList();
+        }
+      })
+    );
     this.registerEvent(
       this.app.vault.on("modify", (file) => {
         if (file instanceof TFile && file.extension === "md") {
-          this.scheduleRefresh();
+          this.scheduleFileRefresh(file.path);
         }
       })
     );
@@ -164,17 +194,58 @@ export class HeptabaseModeTodoView extends Component {
       window.clearTimeout(this.refreshTimer);
       this.refreshTimer = null;
     }
+    this.dirtyPaths.clear();
   }
 
-  private scheduleRefresh(): void {
+  private scheduleFileRefresh(path: string): void {
+    this.dirtyPaths.add(path);
     if (this.refreshTimer !== null) {
       window.clearTimeout(this.refreshTimer);
     }
     this.refreshTimer = window.setTimeout(() => {
       this.refreshTimer = null;
-      this.loaded = false;
-      void this.reloadAndRender();
+      void this.flushPendingRefreshes();
     }, 350);
+  }
+
+  private async flushPendingRefreshes(): Promise<void> {
+    if (!this.loaded) {
+      this.dirtyPaths.clear();
+      await this.reloadAndRender();
+      return;
+    }
+
+    const paths = Array.from(this.dirtyPaths);
+    this.dirtyPaths.clear();
+    if (paths.length === 0) return;
+
+    for (const path of paths) {
+      const file = this.app.vault.getAbstractFileByPath(path);
+      if (file instanceof TFile && file.extension === "md") {
+        const items = await scanTasksInFile(this.app, file);
+        if (items.length > 0) {
+          this.tasksByFile.set(path, items);
+        } else {
+          this.tasksByFile.delete(path);
+        }
+      } else {
+        this.tasksByFile.delete(path);
+      }
+    }
+
+    this.rebuildTaskList();
+    this.updateCounts();
+    this.renderList();
+  }
+
+  private rebuildTaskList(): void {
+    const collected: TaskItem[] = [];
+    for (const items of this.tasksByFile.values()) {
+      for (const item of items) {
+        collected.push(item);
+      }
+    }
+    this.tasks = collected;
   }
 
   private async reloadAndRender(): Promise<void> {
@@ -185,39 +256,13 @@ export class HeptabaseModeTodoView extends Component {
 
   private async loadTasks(): Promise<void> {
     if (this.loaded) return;
-    const files = this.app.vault.getMarkdownFiles();
-    const collected: TaskItem[] = [];
-
-    for (const file of files) {
-      const content = await this.app.vault.cachedRead(file);
-      if (!content.includes("- [") && !content.includes("* [") && !content.includes("+ [")) {
-        continue;
-      }
-      const lines = content.split(/\r?\n/);
-      for (let i = 0; i < lines.length; i++) {
-        const match = TASK_REGEX.exec(lines[i]);
-        if (!match) continue;
-        collected.push({
-          path: file.path,
-          basename: file.basename,
-          line: i,
-          rawLine: lines[i],
-          text: match[4].trim(),
-          completed: match[2].toLowerCase() === "x",
-        });
-      }
-    }
-
-    this.tasks = collected;
+    this.tasksByFile = await scanAllTasksByFile(this.app);
+    this.rebuildTaskList();
     this.loaded = true;
   }
 
   private updateCounts(): void {
     const openCount = this.tasks.filter((t) => !t.completed).length;
-    const doneCount = this.tasks.length - openCount;
-    if (this.countEl) {
-      this.countEl.setText(`${openCount} open · ${doneCount} completed`);
-    }
     this.onOpenCountChange?.(openCount);
   }
 
@@ -232,7 +277,7 @@ export class HeptabaseModeTodoView extends Component {
       const lines = content.split(/\r?\n/);
       const target = lines[task.line];
       if (!target) return content;
-      const match = TASK_REGEX.exec(target);
+      const match = TASK_LINE_REGEX.exec(target);
       if (!match) return content;
       const nextMark = task.completed ? " " : "x";
       lines[task.line] = `${match[1]}${nextMark}${match[3]}${match[4]}`;

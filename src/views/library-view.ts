@@ -39,11 +39,14 @@ export class HeptabaseModeLibraryView extends Component {
   private sortMode: SortMode = "mtime-desc";
   private limit = PAGE_SIZE;
 
+  private filteredFiles: TFile[] = [];
+  private renderedCount = 0;
+
   private gridEl!: HTMLElement;
   private scrollEl!: HTMLElement;
   private countEl!: HTMLElement;
   private filterButtons = new Map<string, HTMLButtonElement>();
-  private previewComponent = new Component();
+  private previewComponent: Component | null = null;
 
   // Cached canvas -> set of referenced file paths
   private canvasCards = new Map<string, Set<string>>();
@@ -75,8 +78,6 @@ export class HeptabaseModeLibraryView extends Component {
   }
 
   async open(): Promise<void> {
-    this.previewComponent.load();
-
     const root = this.containerEl;
     root.empty();
     root.addClass("hm-cl-root");
@@ -165,12 +166,9 @@ export class HeptabaseModeLibraryView extends Component {
         this.scrollEl.scrollHeight -
         this.scrollEl.scrollTop -
         this.scrollEl.clientHeight;
-      if (remaining < 320) {
-        const total = this.getFilteredFiles().length;
-        if (this.limit < total) {
-          this.limit += this.getPageSize();
-          void this.renderCards();
-        }
+      if (remaining < 320 && this.renderedCount < this.filteredFiles.length) {
+        this.limit += this.getPageSize();
+        void this.appendCards(this.renderToken);
       }
     });
 
@@ -192,7 +190,22 @@ export class HeptabaseModeLibraryView extends Component {
       window.clearTimeout(this.refreshTimer);
       this.refreshTimer = null;
     }
-    this.previewComponent.unload();
+    this.unloadPreviewComponent();
+  }
+
+  private resetPreviewComponent(): Component {
+    this.unloadPreviewComponent();
+    const comp = new Component();
+    comp.load();
+    this.previewComponent = comp;
+    return comp;
+  }
+
+  private unloadPreviewComponent(): void {
+    if (this.previewComponent) {
+      this.previewComponent.unload();
+      this.previewComponent = null;
+    }
   }
 
   private addFilterPill(
@@ -594,17 +607,28 @@ export class HeptabaseModeLibraryView extends Component {
 
   private async renderCards(): Promise<void> {
     const token = ++this.renderToken;
+    this.resetPreviewComponent();
     this.gridEl.empty();
+    this.renderedCount = 0;
 
-    const files = this.getFilteredFiles();
-    this.countEl.setText(`Count ${files.length}`);
+    this.filteredFiles = this.getFilteredFiles();
+    this.countEl.setText(`Count ${this.filteredFiles.length}`);
 
-    if (files.length === 0) {
+    if (this.filteredFiles.length === 0) {
       this.gridEl.createDiv({ cls: "hm-cl-empty", text: "No matching cards." });
       return;
     }
 
-    const slice = files.slice(0, this.limit);
+    await this.appendCards(token);
+  }
+
+  private async appendCards(token: number): Promise<void> {
+    const start = this.renderedCount;
+    const end = Math.min(this.limit, this.filteredFiles.length);
+    if (start >= end) return;
+
+    this.renderedCount = end;
+    const slice = this.filteredFiles.slice(start, end);
     const previewJobs: { file: TFile; el: HTMLElement }[] = [];
 
     for (const file of slice) {
@@ -644,7 +668,7 @@ export class HeptabaseModeLibraryView extends Component {
     token: number
   ): Promise<void> {
     const raw = await this.app.vault.cachedRead(file);
-    if (token !== this.renderToken) return;
+    if (token !== this.renderToken || !this.previewComponent) return;
 
     // Strip YAML frontmatter
     let content = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "").trim();

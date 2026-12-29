@@ -56,8 +56,9 @@ export class HeptabaseModeRightView extends ItemView {
   private countEl: HTMLElement | null = null;
   private clearBtnEl: HTMLButtonElement | null = null;
   private collapseBtnEl: HTMLButtonElement | null = null;
-  private previewComponent = new Component();
+  private cardComponents = new Map<string, Component>();
   private saveTimers = new Map<string, number>();
+  private pendingContents = new Map<string, string>();
   private renderToken = 0;
 
   constructor(
@@ -110,8 +111,6 @@ export class HeptabaseModeRightView extends ItemView {
   }
 
   async onOpen(): Promise<void> {
-    this.previewComponent.load();
-
     const root = this.containerEl.children[1] as HTMLElement;
     root.empty();
     root.addClass("hm-right-root");
@@ -159,12 +158,7 @@ export class HeptabaseModeRightView extends ItemView {
     });
     setIcon(this.collapseBtnEl, "chevrons-down-up");
     this.collapseBtnEl.addEventListener("click", () => {
-      const anyExpanded = this.entries.some((e) => e.expanded);
-      for (const entry of this.entries) {
-        entry.expanded = !anyExpanded;
-      }
-      this.persistState();
-      void this.renderAll();
+      void this.toggleCollapseAll();
     });
 
     this.clearBtnEl = actions.createEl("button", {
@@ -183,8 +177,8 @@ export class HeptabaseModeRightView extends ItemView {
         if (!(file instanceof TFile) || file.extension !== "md") return;
         const entry = this.entries.find((e) => e.path === file.path);
         if (!entry || !entry.expanded || entry.mode !== "preview") return;
-        const bodyEl = this.stackEl.querySelector(
-          `[data-note-path="${CSS.escape(file.path)}"] .hm-right-card-body`
+        const bodyEl = this.findCardEl(file.path)?.querySelector(
+          ".hm-right-card-body"
         ) as HTMLElement | null;
         if (bodyEl) {
           void this.renderNotePreview(file, bodyEl, this.renderToken);
@@ -202,6 +196,21 @@ export class HeptabaseModeRightView extends ItemView {
             changed = true;
           }
         }
+        const pending = this.pendingContents.get(oldPath);
+        if (pending !== undefined) {
+          this.pendingContents.delete(oldPath);
+          this.pendingContents.set(file.path, pending);
+        }
+        const timer = this.saveTimers.get(oldPath);
+        if (timer !== undefined) {
+          this.saveTimers.delete(oldPath);
+          this.saveTimers.set(file.path, timer);
+        }
+        const comp = this.cardComponents.get(oldPath);
+        if (comp) {
+          this.cardComponents.delete(oldPath);
+          this.cardComponents.set(file.path, comp);
+        }
         if (changed) {
           this.persistState();
           void this.renderAll();
@@ -211,6 +220,9 @@ export class HeptabaseModeRightView extends ItemView {
 
     this.registerEvent(
       this.app.vault.on("delete", (file) => {
+        this.clearSaveTimer(file.path);
+        this.pendingContents.delete(file.path);
+        this.unloadCardComponent(file.path);
         const before = this.entries.length;
         this.entries = this.entries.filter((e) => e.path !== file.path);
         if (this.entries.length !== before) {
@@ -224,11 +236,8 @@ export class HeptabaseModeRightView extends ItemView {
   }
 
   async onClose(): Promise<void> {
-    for (const timer of this.saveTimers.values()) {
-      window.clearTimeout(timer);
-    }
-    this.saveTimers.clear();
-    this.previewComponent.unload();
+    await this.flushAllSaves();
+    this.unloadAllCardComponents();
   }
 
   openNotePicker(): void {
@@ -240,45 +249,74 @@ export class HeptabaseModeRightView extends ItemView {
   async openNote(file: TFile): Promise<void> {
     const existing = this.entries.find((e) => e.path === file.path);
     if (existing) {
-      existing.expanded = true;
-      this.persistState();
-      await this.renderAll();
+      if (!existing.expanded) {
+        existing.expanded = true;
+        this.persistState();
+        await this.updateCard(existing);
+      }
       this.scrollToNote(file.path);
       return;
     }
 
-    this.entries.push({
+    const entry: RightNoteEntry = {
       path: file.path,
       expanded: true,
       mode: this.getSettings().rightSidebarDefaultMode,
-    });
+    };
+    const wasEmpty = this.entries.length === 0;
+    this.entries.push(entry);
     this.persistState();
-    await this.renderAll();
+    if (wasEmpty) {
+      await this.renderAll();
+    } else {
+      this.updateToolbarState();
+      await this.renderCard(entry, file, this.renderToken);
+    }
     this.scrollToNote(file.path);
   }
 
   async removeNote(path: string): Promise<void> {
-    this.clearSaveTimer(path);
+    await this.flushSave(path);
+    this.unloadCardComponent(path);
     this.entries = this.entries.filter((e) => e.path !== path);
     this.persistState();
-    await this.renderAll();
+    const cardEl = this.findCardEl(path);
+    if (cardEl && this.entries.length > 0) {
+      cardEl.remove();
+      this.updateToolbarState();
+    } else {
+      await this.renderAll();
+    }
   }
 
   async clearAll(): Promise<void> {
-    for (const timer of this.saveTimers.values()) {
-      window.clearTimeout(timer);
-    }
-    this.saveTimers.clear();
+    await this.flushAllSaves();
+    this.unloadAllCardComponents();
     this.entries = [];
     this.persistState();
     await this.renderAll();
   }
 
-  private scrollToNote(path: string): void {
-    const el = this.stackEl?.querySelector(
+  private async toggleCollapseAll(): Promise<void> {
+    const anyExpanded = this.entries.some((e) => e.expanded);
+    if (anyExpanded) {
+      await this.flushAllSaves();
+    }
+    for (const entry of this.entries) {
+      entry.expanded = !anyExpanded;
+    }
+    this.persistState();
+    await this.renderAll();
+  }
+
+  private findCardEl(path: string): HTMLElement | null {
+    return (this.stackEl?.querySelector(
       `[data-note-path="${CSS.escape(path)}"]`
-    ) as HTMLElement | null;
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    ) as HTMLElement | null) ?? null;
+  }
+
+  private scrollToNote(path: string): void {
+    this.findCardEl(path)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   private persistState(): void {
@@ -291,6 +329,65 @@ export class HeptabaseModeRightView extends ItemView {
       window.clearTimeout(timer);
       this.saveTimers.delete(path);
     }
+  }
+
+  private async flushSave(path: string): Promise<void> {
+    this.clearSaveTimer(path);
+    const content = this.pendingContents.get(path);
+    if (content === undefined) return;
+    this.pendingContents.delete(path);
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (file instanceof TFile) {
+      await this.app.vault.modify(file, content);
+    }
+  }
+
+  private async flushAllSaves(): Promise<void> {
+    const paths = Array.from(
+      new Set([...this.saveTimers.keys(), ...this.pendingContents.keys()])
+    );
+    await Promise.all(paths.map((p) => this.flushSave(p)));
+  }
+
+  private resetCardComponent(path: string): Component {
+    this.unloadCardComponent(path);
+    const comp = new Component();
+    comp.load();
+    this.cardComponents.set(path, comp);
+    return comp;
+  }
+
+  private unloadCardComponent(path: string): void {
+    const comp = this.cardComponents.get(path);
+    if (comp) {
+      comp.unload();
+      this.cardComponents.delete(path);
+    }
+  }
+
+  private unloadAllCardComponents(): void {
+    for (const comp of this.cardComponents.values()) {
+      comp.unload();
+    }
+    this.cardComponents.clear();
+  }
+
+  private async updateCard(entry: RightNoteEntry): Promise<void> {
+    const file = this.app.vault.getAbstractFileByPath(entry.path);
+    if (!(file instanceof TFile)) {
+      await this.removeNote(entry.path);
+      return;
+    }
+    const existingEl = this.findCardEl(entry.path);
+    if (!existingEl) {
+      await this.renderAll();
+      return;
+    }
+    const newEl = await this.buildCardEl(entry, file, this.renderToken);
+    if (newEl && existingEl.isConnected) {
+      existingEl.replaceWith(newEl);
+    }
+    this.updateToolbarState();
   }
 
   private updateToolbarState(): void {
@@ -316,8 +413,10 @@ export class HeptabaseModeRightView extends ItemView {
   }
 
   private async renderAll(): Promise<void> {
+    await this.flushAllSaves();
     const token = ++this.renderToken;
     if (!this.stackEl) return;
+    this.unloadAllCardComponents();
     this.stackEl.empty();
 
     // Drop entries whose files no longer exist
@@ -363,10 +462,20 @@ export class HeptabaseModeRightView extends ItemView {
     file: TFile,
     token: number
   ): Promise<void> {
-    const cardEl = this.stackEl.createDiv({
-      cls: `hm-right-card${entry.expanded ? " is-expanded" : " is-collapsed"}`,
-      attr: { "data-note-path": file.path },
-    });
+    const cardEl = await this.buildCardEl(entry, file, token);
+    if (cardEl && token === this.renderToken) {
+      this.stackEl.appendChild(cardEl);
+    }
+  }
+
+  private async buildCardEl(
+    entry: RightNoteEntry,
+    file: TFile,
+    token: number
+  ): Promise<HTMLElement | null> {
+    const cardEl = document.createElement("div");
+    cardEl.className = `hm-right-card${entry.expanded ? " is-expanded" : " is-collapsed"}`;
+    cardEl.setAttribute("data-note-path", file.path);
 
     const headerEl = cardEl.createDiv({ cls: "hm-right-card-header" });
 
@@ -389,18 +498,24 @@ export class HeptabaseModeRightView extends ItemView {
 
     mainClickEl.createSpan({ cls: "hm-right-card-title", text: file.basename });
 
-    mainClickEl.addEventListener("click", () => {
+    const toggleExpand = async () => {
+      if (entry.expanded) {
+        await this.flushSave(file.path);
+        this.unloadCardComponent(file.path);
+      }
       entry.expanded = !entry.expanded;
       this.persistState();
-      void this.renderAll();
+      await this.updateCard(entry);
+    };
+
+    mainClickEl.addEventListener("click", () => {
+      void toggleExpand();
     });
 
     mainClickEl.addEventListener("keydown", (evt) => {
       if (evt.key === "Enter" || evt.key === " ") {
         evt.preventDefault();
-        entry.expanded = !entry.expanded;
-        this.persistState();
-        void this.renderAll();
+        void toggleExpand();
       }
     });
 
@@ -458,15 +573,20 @@ export class HeptabaseModeRightView extends ItemView {
     setIcon(modeBtn, entry.mode === "preview" ? "eye" : "pencil");
     modeBtn.addEventListener("click", (evt) => {
       evt.stopPropagation();
-      entry.mode = entry.mode === "preview" ? "edit" : "preview";
-      if (!entry.expanded) {
-        entry.expanded = true;
-      }
-      this.persistState();
-      void this.renderAll();
+      void (async () => {
+        if (entry.mode === "edit") {
+          await this.flushSave(file.path);
+        }
+        entry.mode = entry.mode === "preview" ? "edit" : "preview";
+        if (!entry.expanded) {
+          entry.expanded = true;
+        }
+        this.persistState();
+        await this.updateCard(entry);
+      })();
     });
 
-    if (!entry.expanded) return;
+    if (!entry.expanded) return cardEl;
 
     const contentWrap = cardEl.createDiv({ cls: "hm-right-card-content" });
     if (entry.mode === "edit") {
@@ -477,6 +597,7 @@ export class HeptabaseModeRightView extends ItemView {
       });
       await this.renderNotePreview(file, bodyEl, token);
     }
+    return token === this.renderToken ? cardEl : null;
   }
 
   private async renderNotePreview(
@@ -491,16 +612,18 @@ export class HeptabaseModeRightView extends ItemView {
     // Strip YAML frontmatter for clean card rendering
     const content = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "").trim();
     if (!content) {
+      this.unloadCardComponent(file.path);
       bodyEl.createDiv({ cls: "hm-right-card-empty", text: "Empty note" });
       return;
     }
 
+    const comp = this.resetCardComponent(file.path);
     await MarkdownRenderer.render(
       this.app,
       content,
       bodyEl,
       file.path,
-      this.previewComponent
+      comp
     );
 
     // Intercept internal wikilinks so clicking them opens inside the right sidebar stack
@@ -523,6 +646,7 @@ export class HeptabaseModeRightView extends ItemView {
     container: HTMLElement,
     token: number
   ): Promise<void> {
+    this.unloadCardComponent(file.path);
     const raw = await this.app.vault.read(file);
     if (token !== this.renderToken) return;
 
@@ -540,12 +664,17 @@ export class HeptabaseModeRightView extends ItemView {
 
     textarea.addEventListener("input", () => {
       autoResize();
+      this.pendingContents.set(file.path, textarea.value);
       this.clearSaveTimer(file.path);
       const timer = window.setTimeout(() => {
         this.saveTimers.delete(file.path);
-        void this.app.vault.modify(file, textarea.value);
+        void this.flushSave(file.path);
       }, 400);
       this.saveTimers.set(file.path, timer);
+    });
+
+    textarea.addEventListener("blur", () => {
+      void this.flushSave(file.path);
     });
   }
 }

@@ -50,23 +50,6 @@ export class HeptabaseModeTagsView extends Component {
   private rightPaneEl!: HTMLElement;
   private refreshTimer: number | null = null;
 
-  private outsideClickHandler = (evt: MouseEvent) => {
-    if (!this.propsPopoverOpen || !this.propsPopoverEl) return;
-    const target = evt.target as Node | null;
-    if (
-      target &&
-      !this.propsPopoverEl.contains(target) &&
-      !this.rightPaneEl?.querySelector(".hm-tg-props-btn")?.contains(target)
-    ) {
-      this.closePropsPopover();
-    }
-  };
-  private keydownHandler = (evt: KeyboardEvent) => {
-    if (evt.key === "Escape" && this.propsPopoverOpen) {
-      this.closePropsPopover();
-    }
-  };
-
   constructor(
     app: App,
     containerEl: HTMLElement,
@@ -128,8 +111,22 @@ export class HeptabaseModeTagsView extends Component {
     root.empty();
     root.addClass("hm-tg-root");
 
-    document.addEventListener("mousedown", this.outsideClickHandler);
-    document.addEventListener("keydown", this.keydownHandler);
+    this.registerDomEvent(document, "mousedown", (evt: MouseEvent) => {
+      if (!this.propsPopoverOpen || !this.propsPopoverEl) return;
+      const target = evt.target as Node | null;
+      if (
+        target &&
+        !this.propsPopoverEl.contains(target) &&
+        !this.rightPaneEl?.querySelector(".hm-tg-props-btn")?.contains(target)
+      ) {
+        this.closePropsPopover();
+      }
+    });
+    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+      if (evt.key === "Escape" && this.propsPopoverOpen) {
+        this.closePropsPopover();
+      }
+    });
 
     // Left pane: tags list
     const leftPane = root.createDiv({ cls: "hm-tg-left" });
@@ -167,8 +164,6 @@ export class HeptabaseModeTagsView extends Component {
   }
 
   async close(): Promise<void> {
-    document.removeEventListener("mousedown", this.outsideClickHandler);
-    document.removeEventListener("keydown", this.keydownHandler);
     this.closePropsPopover();
     if (this.refreshTimer !== null) {
       window.clearTimeout(this.refreshTimer);

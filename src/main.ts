@@ -5,13 +5,8 @@ import {
   SidebarTab,
   TabGroupItem,
   VIEW_TYPE_HEPTABASE_MODE,
-  VIEW_TYPE_HEPTABASE_MODE_CANVAS,
-  VIEW_TYPE_HEPTABASE_MODE_JOURNAL,
-  VIEW_TYPE_HEPTABASE_MODE_LIBRARY,
   VIEW_TYPE_HEPTABASE_MODE_MAIN,
   VIEW_TYPE_HEPTABASE_MODE_RIGHT,
-  VIEW_TYPE_HEPTABASE_MODE_TAGS,
-  VIEW_TYPE_HEPTABASE_MODE_TODO,
 } from "./types";
 import { HeptabaseModeSettingTab } from "./settings";
 import {
@@ -25,6 +20,7 @@ import {
   upsertFileInGroup,
   upsertTagInGroup,
 } from "./tab-groups";
+import { countOpenTasksInVault } from "./task-scanner";
 import {
   HeptabaseModeSidebarView,
   SidebarTabGroupActions,
@@ -32,7 +28,6 @@ import {
 import { HeptabaseModeMainView } from "./views/main-view";
 import { HeptabaseModeRightView } from "./views/right-view";
 
-const TASK_REGEX = /^\s*[-*+]\s+\[ \]\s+.+/gm;
 const TAB_GROUPS_BODY_CLASS = "hm-tab-groups-enabled";
 
 export default class HeptabaseModePlugin extends Plugin {
@@ -218,11 +213,18 @@ export default class HeptabaseModePlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign(
-      {},
-      DEFAULT_SETTINGS,
-      await this.loadData()
-    );
+    const loaded = (await this.loadData()) as Partial<HeptabaseModeSettings> | null;
+    this.settings = {
+      ...DEFAULT_SETTINGS,
+      ...loaded,
+      tabGroups: Array.isArray(loaded?.tabGroups)
+        ? loaded.tabGroups
+        : DEFAULT_SETTINGS.tabGroups.map((g) => ({
+            ...g,
+            folders: [...g.folders],
+            items: [...g.items],
+          })),
+    };
     ensureValidTabGroups(this.settings);
   }
 
@@ -242,12 +244,7 @@ export default class HeptabaseModePlugin extends Plugin {
     document.body.removeClass(TAB_GROUPS_BODY_CLASS);
     this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE);
     this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_MAIN);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_JOURNAL);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_TODO);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_LIBRARY);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_CANVAS);
     this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_RIGHT);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_HEPTABASE_MODE_TAGS);
   }
 
   async activateSidebar(reveal = true): Promise<void> {
@@ -477,7 +474,17 @@ export default class HeptabaseModePlugin extends Plugin {
     this.getSidebarView()?.setActiveTabItem({ kind: "file", target: file.path });
   }
 
+  private persistAndRefreshTabGroups(after?: () => void): void {
+    void this.saveSettings().then(() => {
+      this.refreshSidebarTabGroups();
+      after?.();
+    });
+  }
+
   private createSidebarTabGroupActions(): SidebarTabGroupActions {
+    const findGroup = (groupId: string) =>
+      this.settings.tabGroups.find((g) => g.id === groupId);
+
     return {
       getSettings: () => this.settings,
 
@@ -490,52 +497,48 @@ export default class HeptabaseModePlugin extends Plugin {
         const idx = group.items.findIndex((x) => x.id === itemId);
         if (idx === -1) return;
         const [removed] = group.items.splice(idx, 1);
-        void this.saveSettings().then(() => {
-          this.refreshSidebarTabGroups();
-          if (removed.kind !== "tag") {
-            const activeLeaf = this.app.workspace.getMostRecentLeaf();
-            const activeFile = this.getFileFromLeaf(activeLeaf);
-            if (activeFile?.path === removed.target) {
-              const fallback = group.items[idx] ?? group.items[idx - 1];
-              if (fallback) {
-                void this.openTabGroupItem(fallback);
-              }
+        this.persistAndRefreshTabGroups(() => {
+          if (removed.kind === "tag") return;
+          const activeFile = this.getFileFromLeaf(this.app.workspace.getMostRecentLeaf());
+          if (activeFile?.path === removed.target) {
+            const fallback = group.items[idx] ?? group.items[idx - 1];
+            if (fallback) {
+              void this.openTabGroupItem(fallback);
             }
           }
         });
       },
 
       onTogglePinTabItem: (itemId) => {
-        const group = getActiveTabGroup(this.settings);
-        const item = group.items.find((x) => x.id === itemId);
+        const item = getActiveTabGroup(this.settings).items.find((x) => x.id === itemId);
         if (!item) return;
         item.pinned = !item.pinned;
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onMoveTabItemToFolder: (itemId, folderId) => {
-        const group = getActiveTabGroup(this.settings);
-        const item = group.items.find((x) => x.id === itemId);
+        const item = getActiveTabGroup(this.settings).items.find((x) => x.id === itemId);
         if (!item) return;
         item.folderId = folderId;
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onMoveTabItemToGroup: (itemId, targetGroupId) => {
         const sourceGroup = getActiveTabGroup(this.settings);
-        const targetGroup = this.settings.tabGroups.find((g) => g.id === targetGroupId);
+        const targetGroup = findGroup(targetGroupId);
         if (!targetGroup || sourceGroup.id === targetGroup.id) return;
         const idx = sourceGroup.items.findIndex((x) => x.id === itemId);
         if (idx === -1) return;
         const [moved] = sourceGroup.items.splice(idx, 1);
         moved.folderId = null;
-        const exists = targetGroup.items.some(
-          (x) => x.kind === moved.kind && x.target === moved.target
-        );
-        if (!exists) {
+        if (
+          !targetGroup.items.some(
+            (x) => x.kind === moved.kind && x.target === moved.target
+          )
+        ) {
           targetGroup.items.push(moved);
         }
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onReorderTabItem: (sourceId, targetId, placeAfter, targetFolderId) => {
@@ -544,7 +547,7 @@ export default class HeptabaseModePlugin extends Plugin {
         if (!sourceItem) return;
         sourceItem.folderId = targetFolderId;
         reorderArrayById(group.items, sourceId, targetId, placeAfter);
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onOpenFileInRightSidebar: (file) => {
@@ -554,8 +557,7 @@ export default class HeptabaseModePlugin extends Plugin {
       onSwitchGroup: (groupId) => {
         if (!this.settings.tabGroups.some((g) => g.id === groupId)) return;
         this.settings.activeTabGroupId = groupId;
-        void this.saveSettings().then(() => {
-          this.refreshSidebarTabGroups();
+        this.persistAndRefreshTabGroups(() => {
           const group = getActiveTabGroup(this.settings);
           if (group.items.length > 0) {
             void this.openTabGroupItem(group.items[0]);
@@ -567,14 +569,14 @@ export default class HeptabaseModePlugin extends Plugin {
         const created = createTabGroup(name);
         this.settings.tabGroups.push(created);
         this.settings.activeTabGroupId = created.id;
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onRenameGroup: (groupId, name) => {
-        const group = this.settings.tabGroups.find((g) => g.id === groupId);
+        const group = findGroup(groupId);
         if (!group) return;
         group.name = name;
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onDeleteGroup: (groupId) => {
@@ -583,39 +585,38 @@ export default class HeptabaseModePlugin extends Plugin {
           (g) => g.id !== groupId
         );
         ensureValidTabGroups(this.settings);
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onReorderGroups: (sourceId, targetId, placeAfter) => {
         if (reorderArrayById(this.settings.tabGroups, sourceId, targetId, placeAfter)) {
-          void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+          this.persistAndRefreshTabGroups();
         }
       },
 
       onClearUnpinnedTabs: (groupId) => {
-        const group = this.settings.tabGroups.find((g) => g.id === groupId);
+        const group = findGroup(groupId);
         if (!group) return;
         group.items = group.items.filter((item) => item.pinned);
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onCreateFolder: (groupId, name) => {
-        const group = this.settings.tabGroups.find((g) => g.id === groupId);
+        const group = findGroup(groupId);
         if (!group) return;
         group.folders.push(createTabFolder(name));
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onRenameFolder: (groupId, folderId, name) => {
-        const group = this.settings.tabGroups.find((g) => g.id === groupId);
-        const folder = group?.folders.find((f) => f.id === folderId);
+        const folder = findGroup(groupId)?.folders.find((f) => f.id === folderId);
         if (!folder) return;
         folder.name = name;
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onDeleteFolder: (groupId, folderId) => {
-        const group = this.settings.tabGroups.find((g) => g.id === groupId);
+        const group = findGroup(groupId);
         if (!group) return;
         group.folders = group.folders.filter((f) => f.id !== folderId);
         for (const item of group.items) {
@@ -623,29 +624,20 @@ export default class HeptabaseModePlugin extends Plugin {
             item.folderId = null;
           }
         }
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
 
       onToggleFolderCollapsed: (groupId, folderId) => {
-        const group = this.settings.tabGroups.find((g) => g.id === groupId);
-        const folder = group?.folders.find((f) => f.id === folderId);
+        const folder = findGroup(groupId)?.folders.find((f) => f.id === folderId);
         if (!folder) return;
         folder.collapsed = !folder.collapsed;
-        void this.saveSettings().then(() => this.refreshSidebarTabGroups());
+        this.persistAndRefreshTabGroups();
       },
     };
   }
 
   private async computeInitialOpenTaskCount(): Promise<void> {
-    let count = 0;
-    const files: TFile[] = this.app.vault.getMarkdownFiles();
-    for (const file of files) {
-      const content = await this.app.vault.cachedRead(file);
-      if (!content.includes("[ ]")) continue;
-      const matches = content.match(TASK_REGEX);
-      if (matches) count += matches.length;
-    }
-    this.openTaskCount = count;
+    this.openTaskCount = await countOpenTasksInVault(this.app);
     this.syncSidebarBadge();
   }
 }

@@ -34,23 +34,7 @@ export class HeptabaseModeJournalView extends Component {
   private calendarPopoverEl: HTMLElement | null = null;
   private editorEl: HTMLTextAreaElement | null = null;
   private statusEl: HTMLElement | null = null;
-  private previewComponent = new Component();
-  private outsideClickHandler = (evt: MouseEvent) => {
-    if (!this.calendarOpen || !this.calendarPopoverEl) return;
-    const target = evt.target as Node | null;
-    if (
-      target &&
-      !this.calendarPopoverEl.contains(target) &&
-      !this.headerEl.querySelector(".hm-jv-split-btn")?.contains(target)
-    ) {
-      this.closeCalendarPopover();
-    }
-  };
-  private keydownHandler = (evt: KeyboardEvent) => {
-    if (evt.key === "Escape" && this.calendarOpen) {
-      this.closeCalendarPopover();
-    }
-  };
+  private previewComponent: Component | null = null;
 
   private currentFile: TFile | null = null;
   private pendingContent: string | null = null;
@@ -79,9 +63,22 @@ export class HeptabaseModeJournalView extends Component {
     this.headerEl = root.createDiv({ cls: "hm-jv-header" });
     this.bodyEl = root.createDiv({ cls: "hm-jv-body" });
 
-    this.previewComponent.load();
-    document.addEventListener("mousedown", this.outsideClickHandler);
-    document.addEventListener("keydown", this.keydownHandler);
+    this.registerDomEvent(document, "mousedown", (evt: MouseEvent) => {
+      if (!this.calendarOpen || !this.calendarPopoverEl) return;
+      const target = evt.target as Node | null;
+      if (
+        target &&
+        !this.calendarPopoverEl.contains(target) &&
+        !this.headerEl.querySelector(".hm-jv-split-btn")?.contains(target)
+      ) {
+        this.closeCalendarPopover();
+      }
+    });
+    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+      if (evt.key === "Escape" && this.calendarOpen) {
+        this.closeCalendarPopover();
+      }
+    });
 
     this.registerEvent(
       this.app.vault.on("create", (file) => {
@@ -127,11 +124,24 @@ export class HeptabaseModeJournalView extends Component {
   }
 
   async close(): Promise<void> {
-    document.removeEventListener("mousedown", this.outsideClickHandler);
-    document.removeEventListener("keydown", this.keydownHandler);
     this.closeCalendarPopover();
     await this.flushSave();
-    this.previewComponent.unload();
+    this.unloadPreviewComponent();
+  }
+
+  private resetPreviewComponent(): Component {
+    this.unloadPreviewComponent();
+    const comp = new Component();
+    comp.load();
+    this.previewComponent = comp;
+    return comp;
+  }
+
+  private unloadPreviewComponent(): void {
+    if (this.previewComponent) {
+      this.previewComponent.unload();
+      this.previewComponent = null;
+    }
   }
 
   async onHide(): Promise<void> {
@@ -390,7 +400,7 @@ export class HeptabaseModeJournalView extends Component {
     const actions = docHeader.createDiv({ cls: "hm-jv-actions" });
     this.statusEl = actions.createSpan({ cls: "hm-jv-status", text: file ? "" : "New" });
 
-    if (!file && getDailyNotesConfig(this.app).template) {
+    if (!file && (this.getSettings().journalTemplate.trim() || getDailyNotesConfig(this.app).template)) {
       const tplBtn = actions.createEl("button", {
         cls: "hm-jv-action-btn",
         text: "Use template",
@@ -434,16 +444,19 @@ export class HeptabaseModeJournalView extends Component {
           text: "No journal entry for this date yet. Switch to Edit to start writing.",
         });
       } else {
+        const comp = this.resetPreviewComponent();
         await MarkdownRenderer.render(
           this.app,
           content,
           previewEl,
           file?.path ?? "",
-          this.previewComponent
+          comp
         );
       }
       return;
     }
+
+    this.unloadPreviewComponent();
 
     // Direct editable Markdown area
     const textarea = doc.createEl("textarea", {

@@ -50,24 +50,6 @@ export class HeptabaseModeSidebarView extends ItemView {
   private draggedTabId: string | null = null;
   private draggedGroupId: string | null = null;
 
-  private outsideClickHandler = (evt: MouseEvent) => {
-    if (!this.groupPopoverEl) return;
-    const target = evt.target as Node | null;
-    if (
-      target &&
-      !this.groupPopoverEl.contains(target) &&
-      !(target instanceof Element && target.closest(".hm-tabg-switcher-trigger"))
-    ) {
-      this.closeGroupPopover();
-    }
-  };
-
-  private keydownHandler = (evt: KeyboardEvent) => {
-    if (evt.key === "Escape" && this.groupPopoverEl) {
-      this.closeGroupPopover();
-    }
-  };
-
   constructor(
     leaf: WorkspaceLeaf,
     onSelectTab: (tab: SidebarTab) => void,
@@ -104,8 +86,22 @@ export class HeptabaseModeSidebarView extends ItemView {
 
     this.tabGroupSectionEl = root.createDiv({ cls: "hm-tabg-section" });
 
-    document.addEventListener("mousedown", this.outsideClickHandler);
-    document.addEventListener("keydown", this.keydownHandler);
+    this.registerDomEvent(document, "mousedown", (evt: MouseEvent) => {
+      if (!this.groupPopoverEl) return;
+      const target = evt.target as Node | null;
+      if (
+        target &&
+        !this.groupPopoverEl.contains(target) &&
+        !(target instanceof Element && target.closest(".hm-tabg-switcher-trigger"))
+      ) {
+        this.closeGroupPopover();
+      }
+    });
+    this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+      if (evt.key === "Escape" && this.groupPopoverEl) {
+        this.closeGroupPopover();
+      }
+    });
 
     this.updateNavActiveState();
     this.renderTabGroupSection();
@@ -113,8 +109,6 @@ export class HeptabaseModeSidebarView extends ItemView {
 
   async onClose(): Promise<void> {
     this.closeGroupPopover();
-    document.removeEventListener("mousedown", this.outsideClickHandler);
-    document.removeEventListener("keydown", this.keydownHandler);
   }
 
   setActiveTab(tab: SidebarTab | null): void {
